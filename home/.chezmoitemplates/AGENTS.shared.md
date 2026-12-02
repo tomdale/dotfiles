@@ -12,7 +12,7 @@ Before spawning subagents, panels, workflows, or handing off work to another ses
 
 Before opening a stacked GitHub PR or writing or editing a stacked PR's title or description (a PR in a `gh stack` stack or whose base is another PR's branch, by any tool including `gh pr create` and `gh pr edit`), read the tdx plugin's `stacked-prs` skill (`tdx-stacked-prs` in Pi, `tdx:stacked-prs` elsewhere); name that skill in any handoff of such work.
 
-Write comments, documentation, help text, and tool descriptions for a reader who sees only the current system: describe current behavior and durable intent, and keep change history in commits and PRs. Comments explain non-obvious invariants rather than restating code. Comments and documentation describe verified current and intended behavior and omit unverified claims or epistemic labels such as `Inferred` or `Unverified` (readers treat published prose as authoritative); when source code contains an obvious bug, oversight, incomplete implementation, or security issue, flag it to the user with its path and offer to report or fix it so docs do not present defects as intended behavior.
+Write comments, documentation, help text, and tool descriptions for a reader who sees only the current system: describe current behavior and durable intent, and keep change history in commits and PRs. Comments explain non-obvious invariants rather than restating code.
 
 Never run `find` or other recursive/whole-tree commands against the user's home directory (`~`). Home holds vast, noisy trees (caches, node_modules, dotfiles, private data); recursive searches there are slow and can surface or read material not meant to be scanned. Target specific subdirectories or projects instead.
 

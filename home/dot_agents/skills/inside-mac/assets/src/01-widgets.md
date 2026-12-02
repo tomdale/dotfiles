@@ -1,16 +1,10 @@
-# Widgets
+# About Widgets
 
-A widget renders one value and releases its canvas on disposal.
+A widget renders one value. This chapter explains the widget model.
 
-**Read this chapter if:**
+## Read this chapter if
 
-- your application creates and draws widgets on a canvas;
-- a disposed widget throws on a later render call.
-
-**In this chapter you will:**
-
-- follow a widget from creation through rendering and disposal;
-- handle errors when a caller renders a disposed widget.
+- you are new to widgets.
 
 ## The Widget Lifecycle
 

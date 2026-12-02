@@ -191,7 +191,7 @@ Do not invent product language or commands. Gather evidence, then compress.
      project details outside the published file.
 
 6. Gaps
-   - Omit unverified facts from the file and list any open uncertainties in the final report. Never pad.
+   - If a fact is unverified, omit it or mark uncertainty briefly. Never pad.
 
 ## Content inventory (write only what exists)
 
@@ -209,7 +209,7 @@ Aim to cover these topics when evidence supports them. Skip empty sections.
 - Commands and verify lanes: exact invocations + footguns.
 - Layout: dir map with ownership one-liners.
 - Conventions: only repo-specific naming, commits, tracing, test harness facts.
-- Workflow: branch baseline, lifecycle, publish policy, repro-first debug (reproduce when possible; verify with logs, traces, or tests).
+- Workflow: branch baseline, lifecycle, publish policy, evidence-first debug.
 - Sources: where to read next (paths only).
 
 Order for a feature-oriented guide: identity → ownership → flow → routing →
