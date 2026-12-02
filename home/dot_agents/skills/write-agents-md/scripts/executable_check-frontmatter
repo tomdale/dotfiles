@@ -1,0 +1,222 @@
+#!/usr/bin/env bash
+# Validate YAML frontmatter in SKILL.md files and frontmatter-bearing prompt templates.
+# Catches malformed YAML (such as colons inside unquoted multiline scalars) before
+# harnesses silently skip a skill during discovery.
+set -euo pipefail
+
+if [[ $# -eq 0 ]]; then
+  echo "usage: check-frontmatter <file>..." >&2
+  exit 2
+fi
+
+if command -v ruby >/dev/null 2>&1 && ruby -ryaml -e '' >/dev/null 2>&1; then
+  exec ruby -EUTF-8 -ryaml -e '
+    slug_pattern = /\A(?!.*--)[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?\z/
+    errors = []
+
+    ARGV.each do |file|
+      unless File.file?(file)
+        errors << "#{file}: file not found"
+        next
+      end
+
+      content = File.read(file, encoding: "UTF-8")
+      is_skill = File.basename(file) == "SKILL.md"
+      has_opening = content.start_with?("---\n", "---\r\n")
+
+      if !has_opening
+        errors << "#{file}: frontmatter must start with a plain --- delimiter" if is_skill
+        next
+      end
+
+      fm = content[/\A---\r?\n(.*?)\r?\n---(?:\r?\n|\z)/m, 1]
+      unless fm
+        errors << "#{file}: missing closing --- frontmatter delimiter"
+        next
+      end
+
+      begin
+        data = YAML.safe_load(fm)
+      rescue => e
+        errors << "#{file}: invalid YAML frontmatter: #{e.message}"
+        next
+      end
+
+      unless data.is_a?(Hash)
+        errors << "#{file}: frontmatter must parse to a YAML mapping"
+        next
+      end
+
+      if is_skill
+        name = data["name"]
+        desc = data["description"]
+        dir_name = File.basename(File.dirname(File.expand_path(file)))
+
+        if !name.is_a?(String) || name.strip.empty?
+          errors << "#{file}: name must be a non-empty string"
+        else
+          trimmed = name.strip
+          if trimmed != dir_name
+            errors << "#{file}: name #{trimmed.inspect} does not match directory #{dir_name.inspect}"
+          end
+          unless slug_pattern.match?(trimmed)
+            errors << "#{file}: name #{trimmed.inspect} must use lowercase letters, digits, and single hyphens (max 64 chars)"
+          end
+        end
+
+        if !desc.is_a?(String) || desc.strip.empty?
+          errors << "#{file}: description must be a non-empty string"
+        elsif desc.strip.length > 1024
+          errors << "#{file}: description exceeds 1024 chars (#{desc.strip.length})"
+        end
+      elsif data.key?("description")
+        desc = data["description"]
+        if !desc.is_a?(String) || desc.strip.empty?
+          errors << "#{file}: description must be a non-empty string"
+        end
+      end
+    end
+
+    unless errors.empty?
+      errors.each { |msg| warn msg }
+      exit 1
+    end
+  ' "$@"
+fi
+
+if command -v python3 >/dev/null 2>&1 && python3 -c 'import yaml' >/dev/null 2>&1; then
+  exec python3 - "$@" <<'PY'
+import os
+import re
+import sys
+import yaml
+
+slug_pattern = re.compile(r"^(?!.*--)[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$")
+fm_pattern = re.compile(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|\Z)", re.DOTALL)
+errors = []
+
+for file in sys.argv[1:]:
+    if not os.path.isfile(file):
+        errors.append(f"{file}: file not found")
+        continue
+    with open(file, "r", encoding="utf-8") as fh:
+        content = fh.read()
+    is_skill = os.path.basename(file) == "SKILL.md"
+    has_opening = content.startswith("---\n") or content.startswith("---\r\n")
+    if not has_opening:
+        if is_skill:
+            errors.append(f"{file}: frontmatter must start with a plain --- delimiter")
+        continue
+    match = fm_pattern.match(content)
+    if not match:
+        errors.append(f"{file}: missing closing --- frontmatter delimiter")
+        continue
+    try:
+        data = yaml.safe_load(match.group(1))
+    except Exception as exc:
+        errors.append(f"{file}: invalid YAML frontmatter: {exc}")
+        continue
+    if not isinstance(data, dict):
+        errors.append(f"{file}: frontmatter must parse to a YAML mapping")
+        continue
+    if is_skill:
+        name = data.get("name")
+        desc = data.get("description")
+        dir_name = os.path.basename(os.path.dirname(os.path.abspath(file)))
+        if not isinstance(name, str) or not name.strip():
+            errors.append(f"{file}: name must be a non-empty string")
+        else:
+            trimmed = name.strip()
+            if trimmed != dir_name:
+                errors.append(f"{file}: name {trimmed!r} does not match directory {dir_name!r}")
+            if not slug_pattern.match(trimmed):
+                errors.append(
+                    f"{file}: name {trimmed!r} must use lowercase letters, digits, and single hyphens (max 64 chars)"
+                )
+        if not isinstance(desc, str) or not desc.strip():
+            errors.append(f"{file}: description must be a non-empty string")
+        elif len(desc.strip()) > 1024:
+            errors.append(f"{file}: description exceeds 1024 chars ({len(desc.strip())})")
+    elif "description" in data:
+        desc = data["description"]
+        if not isinstance(desc, str) or not desc.strip():
+            errors.append(f"{file}: description must be a non-empty string")
+
+if errors:
+    for msg in errors:
+        print(msg, file=sys.stderr)
+    sys.exit(1)
+PY
+fi
+
+if command -v bun >/dev/null 2>&1; then
+  exec bun -e '
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const slugPattern = /^(?!.*--)[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/u;
+    const fmPattern = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
+    const errors = [];
+
+    for (const file of process.argv.slice(1)) {
+      if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+        errors.push(`${file}: file not found`);
+        continue;
+      }
+      const content = fs.readFileSync(file, "utf8");
+      const isSkill = path.basename(file) === "SKILL.md";
+      const hasOpening = content.startsWith("---\n") || content.startsWith("---\r\n");
+      if (!hasOpening) {
+        if (isSkill) errors.push(`${file}: frontmatter must start with a plain --- delimiter`);
+        continue;
+      }
+      const match = content.match(fmPattern);
+      if (!match) {
+        errors.push(`${file}: missing closing --- frontmatter delimiter`);
+        continue;
+      }
+      let data;
+      try {
+        data = Bun.YAML.parse(match[1]);
+      } catch (err) {
+        errors.push(`${file}: invalid YAML frontmatter: ${err?.message ?? String(err)}`);
+        continue;
+      }
+      if (!data || typeof data !== "object" || Array.isArray(data)) {
+        errors.push(`${file}: frontmatter must parse to a YAML mapping`);
+        continue;
+      }
+      if (isSkill) {
+        const dirName = path.basename(path.dirname(path.resolve(file)));
+        const { name, description } = data;
+        if (typeof name !== "string" || !name.trim()) {
+          errors.push(`${file}: name must be a non-empty string`);
+        } else {
+          const trimmed = name.trim();
+          if (trimmed !== dirName) {
+            errors.push(`${file}: name ${JSON.stringify(trimmed)} does not match directory ${JSON.stringify(dirName)}`);
+          }
+          if (!slugPattern.test(trimmed)) {
+            errors.push(`${file}: name ${JSON.stringify(trimmed)} must use lowercase letters, digits, and single hyphens (max 64 chars)`);
+          }
+        }
+        if (typeof description !== "string" || !description.trim()) {
+          errors.push(`${file}: description must be a non-empty string`);
+        } else if (description.trim().length > 1024) {
+          errors.push(`${file}: description exceeds 1024 chars (${description.trim().length})`);
+        }
+      } else if ("description" in data) {
+        if (typeof data.description !== "string" || !data.description.trim()) {
+          errors.push(`${file}: description must be a non-empty string`);
+        }
+      }
+    }
+
+    if (errors.length > 0) {
+      for (const msg of errors) console.error(msg);
+      process.exit(1);
+    }
+  ' "$@"
+fi
+
+echo "check-frontmatter: no YAML parser found (install ruby, python3+PyYAML, or bun)" >&2
+exit 2

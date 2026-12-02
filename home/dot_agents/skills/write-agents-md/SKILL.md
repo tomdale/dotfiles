@@ -54,6 +54,13 @@ shared queue."
 
 Self-check before review:
 
+- Frontmatter check: run `~/.agents/skills/write-agents-md/scripts/check-frontmatter <files>`
+  on every changed `SKILL.md` and any prompt template with YAML frontmatter.
+  Use a block scalar (`>-` or `>`) or quotes for multiline `description`
+  values so YAML parsers keep colons and punctuation inside the string.
+  Harnesses skip a skill when the parser rejects its frontmatter, when `name`
+  does not match the skill directory, or when `description` exceeds 1024
+  characters.
 - Term audit: list every name, path, flag, and role in the removed lines
   (`git diff -U0 -- <file>`). For each that still appears in the file, confirm
   the current system uses it; otherwise delete or rewrite the sentence.
@@ -106,7 +113,10 @@ Diff command: <e.g. git -C <repo> diff HEAD -- <paths>>
    lines; new prohibitions without a current invariant and reason;
    contradictions or duplication with the rest of the file or governing
    instructions; true rules from removed lines that are no longer expressed.
-4. Output PASS or FAIL on the first line. For FAIL, list numbered findings:
+4. For any changed SKILL.md or file with YAML frontmatter, run
+   ~/.agents/skills/write-agents-md/scripts/check-frontmatter <paths> and
+   treat any error as a FAIL finding.
+5. Output PASS or FAIL on the first line. For FAIL, list numbered findings:
    file:line, quoted text, rule violated, suggested fix.
 ```
 
