@@ -8,7 +8,7 @@ Before creating or changing any agent instruction file (AGENTS.md, CLAUDE.md, SK
 
 Before writing or revising prose for a file or external artifact (documents, Notion pages, Google Docs, READMEs, proposals, design docs, review write-ups, PR descriptions, commit messages, and skill or instruction text), read the `agent-voice` skill, then run `voicecheck FILE` (or `voicecheck -` on piped text) and judge every reported finding against that standard. It exits 1 when it reports findings and 0 when clean; replies written inside a session need no `voicecheck` run.
 
-When another skill uses portable worker dispatch terms (`single-worker`, `parallel-passes`, `cross-model-panel`, `batch-pipeline`, `ownership-handoff`, `isolated-worktree`, `exclusive-worktree`, `clean-room`, or roles like `adjudicator`, `precision-reviewer`, `systems-reviewer`, `fast-worker`, `bulk-finder`, `vision-reviewer`), read the shared `harness-dispatch` skill to bind them to this machine's harness and model roster.
+Before spawning subagents, panels, workflows, or handing off work to another session, read the shared `agent-routing` skill to choose the right harness tool, workspace isolation, and model.
 
 Before opening a stacked GitHub PR or writing or editing a stacked PR's title or description (a PR in a `gh stack` stack or whose base is another PR's branch, by any tool including `gh pr create` and `gh pr edit`), read the tdx plugin's `stacked-prs` skill (`tdx-stacked-prs` in Pi, `tdx:stacked-prs` elsewhere); name that skill in any handoff of such work.
 

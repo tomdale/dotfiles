@@ -1,0 +1,98 @@
+---
+name: agent-routing
+description: >
+  Route delegated agent work on this machine across Pi/BB, Claude Code, and
+  Codex: choose the right delegation tool, workspace isolation, model and
+  reasoning level, and handoff or reliability rules. Use before spawning
+  subagents, panels, workflows, or handing off work to another session.
+---
+
+# Agent routing
+
+## Choosing a delegation tool
+
+- **One worker (bounded subtask or single independent check):** Pi/BB
+  `subagent_create` (`pi -p --no-session` if host slots are saturated); Claude
+  Code `Agent`; Codex `spawn_agent` or `codex exec`.
+- **2–4 parallel passes on disjoint scopes:** Pi/BB `subagent_create` in
+  bounded waves within the concurrent worker cap (~4), retrying cap rejections;
+  Claude Code parallel `Agent`; Codex parallel `spawn_agent`.
+- **Cross-model panel (2+ distinct model families on the same target):** Pi/BB
+  `subagent_create` with distinct `model` and `reasoningLevel` (or
+  `bb thread spawn --parent-self` for separate worktrees or providers); on
+  single-family harnesses, invoke a secondary CLI (`codex`, `pi -p`) if
+  installed or disclose a single-family panel.
+- **More than 4 targets or staged finder-to-adjudicator sweep:** Pi/BB
+  `bb_workflow_run` (split runs if approaching per-run call caps); elsewhere
+  run bounded waves of 3–4 writing structured JSON to scratch, then run a
+  strong adjudicator pass over the results.
+- **Session handoff (ongoing branch, PR, or authority escalation):** Pi/BB
+  `bb-plugin-handoff` or `bb thread spawn` with explicit `--provider`,
+  `--model`, `--reasoning-level`, and a dedicated worktree; pass decisions with
+  rationale, user corrections, pinned SHAs, and scope boundaries.
+
+Across multiple rounds, keep one decision ledger under the adjudicator.
+
+## Workspace and context isolation
+
+- **Live working tree:** worker reads and edits the active checkout (for
+  example, Git commits); never run concurrent mutating workers on the same
+  files.
+- **Read-only inspection:** static inspection only; no edits, builds, or test
+  runs.
+- **Disposable worktree:** leave the live tree, shared branches, and external
+  systems untouched; run checks, builds, or browsers in a detached worktree
+  (`git worktree add --detach`, applying uncommitted diffs and untracked files
+  when needed) and remove it afterward. Under Claude Code sandbox, keep scratch
+  files in `./.agent/` or `/tmp/claude/`.
+- **Dedicated disposable worktree (mutating checks):** a disposable worktree
+  reserved for one worker that mutates files during verification (such as
+  revert checks or trial merges), deleted afterward and never shared
+  concurrently.
+- **Fresh context (neutral brief):** start with no inherited conversation and
+  supply only applicable inputs, the user's goal, and explicit user acceptance
+  criteria. Omit the parent's summary, design rationale, prior conclusions,
+  reported counts, and author-written checklists. Use a separate checkout when
+  strict blindness matters.
+
+## Model roster
+
+Run `bb provider models pi` (or `codex`) if a listed model ID changes.
+
+- **Adjudication (synthesis, severity calibration, merge/approval/publish
+  judgment):** `vercel-ai-gateway/anthropic/claude-opus-5.5` or
+  `vercel-ai-gateway/openai/gpt-6.2-astra` (`high`/`xhigh`); never weaker than
+  any worker feeding it.
+- **Correctness, contracts, concurrency, repros, and adversarial refutation:**
+  `vercel-ai-gateway/openai/gpt-6.2-astra` (`high`/`xhigh`), fallback
+  `vercel-ai-gateway/openai/gpt-6.2-sol` (`xhigh`).
+- **Design coherence, boundaries, architecture, UX/policy semantics, and blind
+  rebuilds:** `vercel-ai-gateway/anthropic/claude-opus-5.5` or
+  `vercel-ai-gateway/anthropic/claude-fable-5.2` (`high`/`xhigh`).
+- **Fast bounded execution and narrow checks (commits, instructions, rubric
+  linting):** `vercel-ai-gateway/openai/gpt-6-luna` (`medium`/`high`).
+- **High-volume read-only candidate discovery (batch pipelines):**
+  `vercel-ai-gateway/deepseek/deepseek-v4.1-flash-1017` (`high`); candidate
+  generation only, feeding a strong adjudicator or correctness reviewer, never
+  direct edits, merges, or publication.
+- **Visual checks (screenshots, layout hierarchy, motion contact sheets):**
+  `vercel-ai-gateway/anthropic/claude-opus-5.5` or
+  `vercel-ai-gateway/openai/gpt-6.2-astra`.
+
+## Host rules
+
+- Require workers to put their complete report in the final message. Check
+  output is non-empty and uncorrupted before treating a pass as clean; inspect
+  the worker transcript or re-run if output is truncated or pointer-only.
+- Wait via completion notifications or `bb thread wait`, not shell `sleep`.
+- Keep requested fresh-context and parallel passes in named workers when the
+  harness supports workers; if workers, workflow runners, or multiple model
+  families are unavailable, run sequentially in the current session (or
+  single-family), preserve workspace-isolation rules, and disclose the
+  fallback.
+- If the current session runs on a model below adjudication tier and faces a
+  merge, approval, or publication decision informed by worker reports, escalate
+  via a session handoff or ask the user instead of finalizing directly.
+- Do not write to GitHub, issue trackers, or other external systems without
+  explicit user approval of the exact content on an always-visible surface
+  (batched where supported).
