@@ -2,6 +2,36 @@
   "mcpServers": {
     "mcp": {
       "url": "https://mcp.linear.app/mcp"
+    },
+    "slack": {
+      "url": "https://mcp.slack.com/mcp",
+      "auth": "oauth",
+      "oauth": {
+        "clientId": "11843774967.11905492103734"
+      }
+    },
+    "notion": {
+      "url": "https://mcp.notion.com/mcp",
+      "auth": "oauth"
+    },
+    "datadog": {
+      "url": "https://mcp.datadoghq.com/api/unstable/mcp-server/mcp",
+      "auth": "oauth"
+    },
+    "sentry": {
+      "url": "https://mcp.sentry.dev/mcp",
+      "auth": "oauth"
+    },
+    "excalidraw": {
+      "url": "https://mcp.excalidraw.com"
+    },
+    "next-devtools": {
+      "command": "run-mcp",
+      "args": ["next-devtools-mcp"]
+    },
+    "nextscope": {
+      "command": "run-mcp",
+      "args": ["nextscope-mcp"]
     }
   }
 }
