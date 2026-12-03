@@ -10,7 +10,7 @@ Before writing or revising prose for a file or external artifact (documents, Not
 
 Before spawning subagents, panels, workflows, handing off work to another session, or drafting human-facing prose (docs, PR descriptions, review comments, commit messages, and other text meant for human readers), read the shared `agent-routing` skill to choose the right harness tool, workspace isolation, and model.
 
-Before opening a stacked GitHub PR or writing or editing a stacked PR's title or description (a PR in a `gh stack` stack or whose base is another PR's branch, by any tool including `gh pr create` and `gh pr edit`), read the tdx plugin's `stacked-prs` skill (`tdx-stacked-prs` in Pi, `tdx:stacked-prs` elsewhere); name that skill in any handoff of such work.
+Before opening any GitHub PR or writing or editing a PR's title or description (by any tool including `RequestPullRequestApproval`, `gh pr create`, and `gh pr edit`), read the tdx plugin's `write-pr` skill (`tdx-write-pr` in Pi, `tdx:write-pr` elsewhere), plus `stacked-prs` (`tdx-stacked-prs` in Pi, `tdx:stacked-prs` elsewhere) when the PR is in a `gh stack` stack or its base is another PR's branch; name those skills in any handoff of such work.
 
 Write comments, documentation, help text, and tool descriptions for a reader who sees only the current system: describe current behavior and durable intent, and keep change history in commits and PRs. Comments explain non-obvious invariants rather than restating code.
 
