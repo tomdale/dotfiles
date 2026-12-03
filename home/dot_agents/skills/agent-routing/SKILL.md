@@ -40,6 +40,24 @@ Across multiple rounds, keep one decision ledger under the adjudicator.
   files.
 - **Read-only inspection:** static inspection only; no edits, builds, or test
   runs.
+- **Dedicated review worktree (trusted PRs):** Workforest review checkouts
+  under `~/Code/Reviews/<repo>/pr-<number>` (created by `wf review`) isolate
+  same-repository internal or collaborator PRs. Check `wf status` or
+  `wf status --watch` (and `wf init logs`) when `node_modules` is absent
+  because background dependency installation may still be running, and overlap
+  read-only static passes while setup finishes. After parallel readers finish,
+  run tests, typechecks, revert checks, reproductions, and trial fixes
+  sequentially in that review worktree and restore it clean (`git checkout --
+  .` and remove untracked scratch files and temp directories) afterward. Never
+  run a mutating worker concurrently with readers or other writers in the same
+  worktree.
+- **Isolated sandbox (untrusted PRs):** for external forks or unknown
+  contributors, never execute PR or dependency code (tests, setup scripts,
+  `node -e`, `tsx`, `python`, or unpacked npm tarballs) directly on the host.
+  Run execution inside a credential-free container (OrbStack `docker`) or
+  Vercel Sandbox (`vercel-sandboxes` / `tdx-vercel-sandbox-work`) without host
+  credentials, shared services, or unrestricted network; if unavailable, review
+  statically and disclose the blocked execution.
 - **Disposable worktree:** leave the live tree, shared branches, and external
   systems untouched; run checks, builds, or browsers in a detached worktree
   (`git worktree add --detach`, applying uncommitted diffs and untracked files
@@ -77,8 +95,9 @@ pool without repeating the first model.
   from the finder under test, using `openai/gpt-6.2-sol` (`xhigh`) or
   `openai/gpt-6.2-astra` (`xhigh`) against Anthropic finders and
   `anthropic/claude-fable-5.2` (`high`) against OpenAI finders. Ask verifiers to
-  refute claims and run probes or tests whenever a disposable worktree is
-  available.
+  refute claims and run probes, tests, or trial fixes in the dedicated review
+  worktree (on trusted PRs), a disposable worktree, or an isolated sandbox
+  whenever available.
 - **Design coherence, boundaries, architecture, UX/policy semantics, and blind
   rebuilds:** `anthropic/claude-opus-5.5` (`high`/`xhigh`), with
   `anthropic/claude-fable-5.2` (`high`) for deep boundary checks.
