@@ -2,6 +2,14 @@
   "mcpServers": {
     "mcp": {
       "url": "https://mcp.linear.app/mcp"
+    },
+    "slack": {
+      "url": "https://mcp.slack.com/mcp",
+      "auth": "oauth",
+      "oauth": {
+        "clientId": "1601185624273.8899143856786",
+        "redirectUri": "http://localhost:3118/callback"
+      }
     }
   }
 }
