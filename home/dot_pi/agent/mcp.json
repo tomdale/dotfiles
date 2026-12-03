@@ -10,6 +10,10 @@
         "clientId": "1601185624273.8899143856786",
         "redirectUri": "http://localhost:3118/callback"
       }
+    },
+    "notion": {
+      "url": "https://mcp.notion.com/mcp",
+      "auth": "oauth"
     }
   }
 }
