@@ -1,10 +1,10 @@
 ---
 name: agent-routing
 description: >
-  Route delegated agent work on this machine across Pi/BB, Claude Code, and
-  Codex: choose the right delegation tool, workspace isolation, model and
-  reasoning level, and handoff or reliability rules. Use before spawning
-  subagents, panels, workflows, or handing off work to another session.
+  Choose the delegation tool, workspace isolation, and model on this machine
+  before spawning subagents, panels, or workflows, handing off work to another
+  session, or drafting human-facing prose (docs, PR descriptions, review
+  comments, commit messages).
 ---
 
 # Agent routing
@@ -69,8 +69,14 @@ Run `bb provider models pi` (or `codex`) if a listed model ID changes.
 - **Design coherence, boundaries, architecture, UX/policy semantics, and blind
   rebuilds:** `vercel-ai-gateway/anthropic/claude-opus-5.5` or
   `vercel-ai-gateway/anthropic/claude-fable-5.2` (`high`/`xhigh`).
-- **Fast bounded execution and narrow checks (commits, instructions, rubric
-  linting):** `vercel-ai-gateway/openai/gpt-6-luna` (`medium`/`high`).
+- **Human-facing prose (docs, READMEs, PR descriptions, review comments, commit
+  messages, and other text meant for human readers, excluding agent instruction
+  files):** `vercel-ai-gateway/google/gemini-4-neon` (`high`); delegate
+  human-facing writing here even when analysis or implementation ran on another
+  model.
+- **Fast bounded execution and narrow checks (staging/commit execution,
+  instructions, rubric linting):** `vercel-ai-gateway/openai/gpt-6-luna`
+  (`medium`/`high`).
 - **High-volume read-only candidate discovery (batch pipelines):**
   `vercel-ai-gateway/deepseek/deepseek-v4.1-flash-1017` (`high`); candidate
   generation only, feeding a strong adjudicator or correctness reviewer, never
