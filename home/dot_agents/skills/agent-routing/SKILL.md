@@ -57,18 +57,41 @@ Across multiple rounds, keep one decision ledger under the adjudicator.
 
 ## Model roster
 
-Run `bb provider models pi` (or `codex`) if a listed model ID changes.
+Run `bb provider models pi` (or `codex`) if a listed model ID changes. When a
+category lists multiple peers and a task runs more than one pass in that
+category, assign distinct models from the pool without repeating the first
+model.
 
 - **Adjudication (synthesis, severity calibration, merge/approval/publish
-  judgment):** `vercel-ai-gateway/anthropic/claude-opus-5.5` or
-  `vercel-ai-gateway/openai/gpt-6.2-astra` (`high`/`xhigh`); never weaker than
-  any worker feeding it.
-- **Correctness, contracts, concurrency, repros, and adversarial refutation:**
-  `vercel-ai-gateway/openai/gpt-6.2-astra` (`high`/`xhigh`), fallback
-  `vercel-ai-gateway/openai/gpt-6.2-sol` (`xhigh`).
+  judgment):** `vercel-ai-gateway/anthropic/claude-opus-5.5` (`high`/`xhigh`)
+  or `vercel-ai-gateway/openai/gpt-6.2-astra` (`xhigh`); match or exceed the
+  tier of every worker feeding it. Probe disputed top-severity claims against
+  source, base commits, or installed dependencies, and list declined
+  recommendations explicitly.
+- **Correctness, contracts, concurrency, and repros:** pair
+  `vercel-ai-gateway/openai/gpt-6.2-astra` (`xhigh`) for contracts, caches,
+  concurrency, and reproductions with
+  `vercel-ai-gateway/anthropic/claude-fable-5.2` (`high`) for runtime identity,
+  dependency semantics, and caller proofs; use
+  `vercel-ai-gateway/openai/gpt-6.2-sol` (`xhigh`) as an additional peer or
+  fallback.
+- **Adversarial verification and falsification:** pick a different model family
+  from the finder under test, using `vercel-ai-gateway/openai/gpt-6.2-sol`
+  (`xhigh`) or `vercel-ai-gateway/openai/gpt-6.2-astra` (`xhigh`) against
+  Anthropic finders and `vercel-ai-gateway/anthropic/claude-fable-5.2` (`high`)
+  against OpenAI finders. Ask verifiers to refute claims and run probes or
+  tests whenever a disposable worktree is available.
 - **Design coherence, boundaries, architecture, UX/policy semantics, and blind
-  rebuilds:** `vercel-ai-gateway/anthropic/claude-opus-5.5` or
-  `vercel-ai-gateway/anthropic/claude-fable-5.2` (`high`/`xhigh`).
+  rebuilds:** `vercel-ai-gateway/anthropic/claude-opus-5.5` (`high`/`xhigh`),
+  with `vercel-ai-gateway/anthropic/claude-fable-5.2` (`high`) for deep
+  boundary checks.
+- **Visual checks (screenshots, layout hierarchy, typography, motion contact
+  sheets):** `vercel-ai-gateway/anthropic/claude-opus-5.5` (`high`); inspect
+  real rendered content alongside fixtures, and route taste or product choices
+  to the user separately from measurable defects.
+- **Live UAT and interactive product flows:**
+  `vercel-ai-gateway/openai/gpt-6.1-terra` (`high`) and
+  `vercel-ai-gateway/anthropic/claude-sonnet-5.5` (`high`).
 - **Human-facing prose (docs, READMEs, PR descriptions, review comments, commit
   messages, and other text meant for human readers, excluding agent instruction
   files):** `vercel-ai-gateway/google/gemini-4-neon` (`high`); delegate
@@ -81,9 +104,6 @@ Run `bb provider models pi` (or `codex`) if a listed model ID changes.
   `vercel-ai-gateway/deepseek/deepseek-v4.1-flash-1017` (`high`); candidate
   generation only, feeding a strong adjudicator or correctness reviewer, never
   direct edits, merges, or publication.
-- **Visual checks (screenshots, layout hierarchy, motion contact sheets):**
-  `vercel-ai-gateway/anthropic/claude-opus-5.5` or
-  `vercel-ai-gateway/openai/gpt-6.2-astra`.
 
 ## Host rules
 
@@ -96,6 +116,9 @@ Run `bb provider models pi` (or `codex`) if a listed model ID changes.
   families are unavailable, run sequentially in the current session (or
   single-family), preserve workspace-isolation rules, and disclose the
   fallback.
+- Compute batch counts, coverage totals, and dropped-item lists in workflow or
+  shell code, and pass refute verdicts and dissent reasons to the adjudicator;
+  treat a 100% verifier confirmation rate as a warning to inspect.
 - If the current session runs on a model below adjudication tier and faces a
   merge, approval, or publication decision informed by worker reports, escalate
   via a session handoff or ask the user instead of finalizing directly.
