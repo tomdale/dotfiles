@@ -94,5 +94,5 @@ Run `bb provider models pi` (or `codex`) if a listed model ID changes.
   merge, approval, or publication decision informed by worker reports, escalate
   via a session handoff or ask the user instead of finalizing directly.
 - Do not write to GitHub, issue trackers, or other external systems without
-  explicit user approval of the exact content on an always-visible surface
-  (batched where supported).
+  showing the user the exact content and getting explicit approval first
+  (batching related items into one approval where supported).
