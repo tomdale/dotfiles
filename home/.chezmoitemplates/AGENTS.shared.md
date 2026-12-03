@@ -16,6 +16,8 @@ Write comments, documentation, help text, and tool descriptions for a reader who
 
 Never run `find` or other recursive/whole-tree commands against the user's home directory (`~`). Home holds vast, noisy trees (caches, node_modules, dotfiles, private data); recursive searches there are slow and can surface or read material not meant to be scanned. Target specific subdirectories or projects instead.
 
+On `blob:none` partial clones (such as large monorepos), prefix read-only `git grep` and `git show` commands with `GIT_NO_LAZY_FETCH=1` and scope `git grep` to specific subdirectories (or use `gh search code`) so searches do not hang fetching packs onto disk.
+
 When asked to interact with or use Notion, use the Notion MCP tools directly. Do not use a Notion CLI or a local Notion skill.
 
 When handing off a task to a new thread, explicitly select the current thread's model unless a different model is explicitly requested or deliberately chosen for the task. `bb provider list` names the providers a spawn accepts; a model route is part of the model, as `--provider pi --model vercel-ai-gateway/anthropic/claude-opus-5.5`.
