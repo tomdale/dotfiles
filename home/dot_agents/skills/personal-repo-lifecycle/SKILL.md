@@ -52,6 +52,9 @@ bb-plugins, bb-plugin-workstreams, skills, most of `~/Code/Repos`): `cd <canonic
 `git -C <task> branch -m tomdale/<slug>`. dotfiles:
 `git -C ~/.local/share/chezmoi worktree add ~/Code/Repos/dotfiles/<slug> -b tomdale/<slug> master`.
 
+Inside BB, call `update_environment_directory` with the task worktree's
+absolute path and end the turn so bb continues the task in that worktree.
+
 Uncommitted changes in a canonical checkout belong to someone else and are
 live; leave them in place and mention them in your report. `wf task new
 --force` starts the task from HEAD despite them.

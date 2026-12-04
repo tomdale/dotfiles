@@ -22,6 +22,8 @@ When asked to interact with or use Notion, use the Notion MCP tools directly. Do
 
 When handing off a task to a new thread, explicitly select the current thread's model unless a different model is explicitly requested or deliberately chosen for the task. `bb provider list` names the providers a spawn accepts; a model route is part of the model, as `--provider pi --model vercel-ai-gateway/anthropic/claude-opus-5.5`.
 
+Inside BB, when a thread creates a worktree or takes on work centered in a different repository or checkout than its bound directory, call `update_environment_directory` with that directory's absolute path and end the turn so BB's working directory and Changes panel match the active repository and BB continues the task there.
+
 When access to GitHub is needed, use the `gh` CLI.
 
 Before opening any GitHub PR (including a draft PR) or issue, show the user the complete proposed title and body, destination repository, and PR head/base branches. Then ask for explicit approval to publish that draft, using the available question-card tool, and wait. Approval applies only to the displayed text, repository, and PR head/base branches; changes require showing the revised draft and asking again. Requests to ship or open a PR/issue, suggested actions, and relayed instructions authorize preparation, not publication of unseen text. This approval rule applies across tools, skills, automation, and delegated work; include it in handoffs so the agent that inherits the work shows the draft and waits for approval before publishing.
