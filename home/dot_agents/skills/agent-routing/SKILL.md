@@ -109,8 +109,9 @@ pool without repeating the first model.
   and `anthropic/claude-sonnet-5.5` (`high`).
 - **Human-facing prose (docs, READMEs, PR descriptions, review comments, commit
   messages, and other text meant for human readers, excluding agent instruction
-  files):** `google/gemini-4-neon` (`high`); delegate human-facing writing here
-  even when analysis or implementation ran on another model.
+  files):** `google/gemini-4-neon` (`high`). Write directly when the current
+  session already runs `google/gemini-4-neon`; delegate to it when the current
+  session runs another model.
 - **Fast bounded execution and narrow checks (staging/commit execution,
   instructions, rubric linting):** `openai/gpt-6-luna` (`medium`/`high`).
 - **High-volume read-only candidate discovery (batch pipelines):**
