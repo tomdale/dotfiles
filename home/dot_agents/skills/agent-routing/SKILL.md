@@ -12,17 +12,19 @@ description: >
 ## Choosing a delegation tool
 
 - **One worker (bounded subtask or single independent check):** Pi/BB
-  `subagent_create` (`pi -p --no-session` if host slots are saturated); Claude
-  Code `Agent`; Codex `spawn_agent` or `codex exec`.
-- **2–4 parallel passes on disjoint scopes:** Pi/BB `subagent_create` in
-  bounded waves within the concurrent worker cap (~4), retrying cap rejections;
-  Claude Code parallel `Agent`; Codex parallel `spawn_agent`.
-- **Cross-model panel (2+ distinct model families on the same target):** Pi/BB
-  `subagent_create` with distinct `model` and `reasoningLevel` (or
-  `bb thread spawn --parent-self` for separate worktrees or providers); on
-  single-family harnesses, invoke a secondary CLI (`codex`, `pi -p`) if
-  installed or disclose a single-family panel.
-- **More than 4 targets or staged finder-to-adjudicator sweep:** Pi/BB
+  `subagent_create` (`pi -p --no-session` if host slots are saturated), setting
+  `provider`, `model`, `reasoningLevel`, `directory`, or `worktree: true` (with
+  optional `baseBranch`) when needed; Claude Code `Agent`; Codex `spawn_agent`
+  or `codex exec`.
+- **2–16 parallel passes or cross-model panel (disjoint scopes or 2+ distinct
+  model families on the same target):** Pi/BB `subagent_batch` with per-task
+  `provider`, `model`, `reasoningLevel`, `directory`, or `worktree: true`.
+  `subagent_batch` queues runs above the active worker cap automatically and
+  delivers one combined report once every member settles, so end the turn to
+  await the batch report. On Claude Code, run parallel `Agent`; on Codex, run
+  parallel `spawn_agent`; on single-family harnesses, invoke a secondary CLI
+  (`codex`, `pi -p`) if installed or disclose a single-family panel.
+- **More than 16 targets or staged finder-to-adjudicator sweep:** Pi/BB
   `bb_workflow_run` (split runs if approaching per-run call caps); elsewhere
   run bounded waves of 3–4 writing structured JSON to scratch, then run a
   strong adjudicator pass over the results.
@@ -61,8 +63,13 @@ Across multiple rounds, keep one decision ledger under the adjudicator.
 - **Disposable worktree:** leave the live tree, shared branches, and external
   systems untouched; run checks, builds, or browsers in a detached worktree
   (`git worktree add --detach`, applying uncommitted diffs and untracked files
-  when needed) and remove it afterward. Under Claude Code sandbox, keep scratch
-  files in `./.agent/` or `/tmp/claude/`.
+  when needed) and remove it afterward. On Pi/BB, pass `directory` on
+  `subagent_create` or `subagent_batch` to start workers directly in a prepared
+  checkout or review worktree, or pass `worktree: true` (with optional
+  `baseBranch`) for a BB-managed worktree cut from a committed Git branch
+  (excluding uncommitted edits; remove early with
+  `subagent_kill({ id, removeWorktree: true })`). Under Claude Code sandbox,
+  keep scratch files in `./.agent/` or `/tmp/claude/`.
 - **Dedicated disposable worktree (mutating checks):** a disposable worktree
   reserved for one worker that mutates files during verification (such as
   revert checks or trial merges), deleted afterward and never shared
@@ -75,11 +82,15 @@ Across multiple rounds, keep one decision ledger under the adjudicator.
 
 ## Model roster
 
-Prefix every Pi model ID below with `vercel-ai-gateway/` (for example,
-`vercel-ai-gateway/openai/gpt-6.2-astra`), and run `bb provider models pi` (or
-`codex`) if a listed model ID changes. When a category lists multiple peers and
-a task runs more than one pass in that category, assign distinct models from the
-pool without repeating the first model.
+On Pi/BB, `subagent_create` and `subagent_batch` accept full gateway IDs
+(`vercel-ai-gateway/openai/gpt-6.2-astra`) or unambiguous model slugs
+(`gpt-6.2-astra`), and accept `provider` (`codex`, `pi`, `fx`) to target another
+enabled provider without raising permissions; for `bb thread spawn` or Pi CLI
+flags, prefix Pi model IDs with `vercel-ai-gateway/`. Run
+`bb provider models pi` (or `codex`) if a listed model ID changes. When a
+category lists multiple peers and a task runs more than one pass in that
+category, assign distinct models from the pool without repeating the first
+model.
 
 - **Adjudication (synthesis, severity calibration, merge/approval/publish
   judgment):** `anthropic/claude-opus-5.5` (`high`/`xhigh`) or
@@ -121,10 +132,14 @@ pool without repeating the first model.
 
 ## Host rules
 
-- Require workers to put their complete report in the final message. Check
-  output is non-empty and uncorrupted before treating a pass as clean; inspect
-  the worker transcript or re-run if output is truncated or pointer-only.
-- Wait via completion notifications or `bb thread wait`, not shell `sleep`.
+- Check worker completions for empty, pointer-only, truncated, or header
+  `Warning:` replies before treating a pass as clean; read up to 32,000
+  characters with `subagent_status({ id })`, inspect the worker transcript, or
+  continue with `subagent_resume` (or rerun on non-BB harnesses) when output is
+  incomplete. On non-BB harnesses, require workers to put their complete report
+  in the final message.
+- Wait via completion notifications (ending the turn after launching a
+  `subagent_batch` or worker) or `bb thread wait`, not shell `sleep`.
 - Keep requested fresh-context and parallel passes in named workers when the
   harness supports workers; if workers, workflow runners, or multiple model
   families are unavailable, run sequentially in the current session (or
