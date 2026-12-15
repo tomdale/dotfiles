@@ -35,6 +35,7 @@
             }
           }
         },
+        "openai/gpt-6.3-astra": { "compat": { "supportsMidConvoSystemMessages": true } },
         "zai/glm-4.5": { "compat": { "vercelGatewayRouting": { "only": ["fireworks"] } } },
         "zai/glm-4.5-air": { "compat": { "vercelGatewayRouting": { "only": ["fireworks"] } } },
         "zai/glm-4.5v": { "compat": { "vercelGatewayRouting": { "only": ["fireworks"] } } },
