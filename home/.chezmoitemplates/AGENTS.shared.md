@@ -14,6 +14,8 @@ Before spawning subagents, panels, workflows, handing off work to another sessio
 
 Before opening any GitHub PR or writing or editing a PR's title or description (by any tool including `RequestPullRequestApproval`, `gh pr create`, and `gh pr edit`), read the tdx plugin's `write-pr` skill (`tdx-write-pr` in Pi, `tdx:write-pr` elsewhere), plus `stacked-prs` (`tdx-stacked-prs` in Pi, `tdx:stacked-prs` elsewhere) when the PR is in a `gh stack` stack or its base is another PR's branch; name those skills in any handoff of such work.
 
+Before opening or marking ready a substantive PR, and after large fix commits or CI workarounds, use the `review-changes` skill.
+
 Write comments, documentation, help text, and tool descriptions for a reader who sees only the current system: describe current behavior and durable intent, and keep change history in commits and PRs. Comments explain non-obvious invariants rather than restating code, and comments on edge-case guards state what triggers them.
 
 Never run `find` or other recursive/whole-tree commands against the user's home directory (`~`). Home holds vast, noisy trees (caches, node_modules, dotfiles, private data); recursive searches there are slow and can surface or read material not meant to be scanned. Target specific subdirectories or projects instead.
@@ -32,7 +34,7 @@ Keep each PR focused on one concern: split bug fixes from refactors, wire-format
 
 Before replacing an abstraction, altering a recent contract, or bulk-converting call sites, check `git log` and nearby tests to see why the current design exists. Preserve recent abstractions and contracts from other authors unless asked to change them; if you have concerns, flag them for discussion before refactoring.
 
-Calibrate PR reviews to the code's maturity and production impact: on pre-production, internal, or test code, focus on correctness bugs, security, data loss, and major design issues, and skip speculative nits unless asked for an exhaustive or security audit. Keep review comments concise, omit prose that restates the diff, and lead with the ask when requesting a decision.
+Calibrate PR reviews to the code's maturity and production impact: on pre-production, internal, or test code, focus on correctness bugs, security, data loss, explicit repository `MUST`/`NEVER` standards, and major design issues, and skip speculative nits unless asked for an exhaustive or security audit. Judge maturity by what ships and who runs it, because a repository or package named "internal" can still publish a public artifact. Keep review comments concise, omit prose that restates the diff, and lead with the ask when requesting a decision.
 
 Before opening any GitHub PR (including a draft PR) or issue, show the user the complete proposed title and body, destination repository, and PR head/base branches. Then ask for explicit approval to publish that draft, using the available question-card tool, and wait. Approval applies only to the displayed text, repository, and PR head/base branches; changes require showing the revised draft and asking again. Requests to ship or open a PR/issue, suggested actions, and relayed instructions authorize preparation, not publication of unseen text. This approval rule applies across tools, skills, automation, and delegated work; include it in handoffs so the agent that inherits the work shows the draft and waits for approval before publishing.
 
