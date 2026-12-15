@@ -16,36 +16,20 @@ or to the topic, project, time window, or identifier given after `/related` or
 threads unchanged. `bb` reads the current thread, project, and environment from
 `BB_THREAD_ID`, `BB_PROJECT_ID`, and `BB_ENVIRONMENT_ID`.
 
-## 1. Gather context and search signals
+Batch independent read-only commands in parallel (using `codemode` when
+available, or parallel shell calls) so discovery finishes in one pass and
+candidate verification finishes in one pass.
 
-Inspect the current thread first:
-
-```sh
-bb thread show --self --json
-```
-
-Read `thread.id`, `thread.projectId`, `thread.title`, `thread.titleFallback`,
-`thread.parentThreadId`, `thread.sectionId`, and `environment` (`path`,
-`branchName`, `pullRequest`). Check immediate hierarchy neighbors because
-parents, children, and siblings often hold related context:
-
-```sh
-bb thread list --parent-thread "$BB_THREAD_ID" --json
-```
-
-When `thread.parentThreadId` is set, inspect that parent and its children too:
-
-```sh
-bb thread show "<parent-id>" --json
-bb thread list --parent-thread "<parent-id>" --json
-```
+## 1. Extract search signals and scope
 
 Combine the current conversation (run `bb thread log --self --limit 20` if
 earlier turns were compacted) with any text after `/related` or `$related` to
 collect search signals:
 
-- Exact identifiers: PR numbers and URLs, Git branch names, issue or ticket
-  IDs, shared document URLs or IDs, and Slack thread links or timestamps.
+- Exact identifiers: referenced thread IDs (`@thread:<id>` from feedback source
+  context, handoffs, or earlier messages), PR numbers and URLs, Git branch
+  names, issue or ticket IDs, shared document URLs or IDs, and Slack thread
+  links or timestamps.
 - Specific topic phrases: feature or subsystem names, bug symptoms, file paths,
   symbols, or terms supplied by the user.
 
@@ -53,57 +37,86 @@ Respect scope overrides in the user's message: limit to active threads only,
 archived threads only, a single project, or a custom time window when requested.
 Otherwise search across all projects and treat threads archived within the last
 30 days as recently archived. Keep an older archived thread only when it shares
-an exact identifier (the same PR, ticket, branch, document, or Slack thread) or
-directly produced a decision the current thread builds on, and state its
-archived date.
+an exact identifier (the same PR, ticket, branch, document, Slack thread, or
+source thread) or directly produced a decision the current thread builds on, and
+state its archived date.
 
-## 2. Search active and recently archived threads
+## 2. Discover candidates in one batch
 
-1. Check Workstreams siblings when the `workstreams` CLI command is available
-   (skip if the command fails):
+Run the initial discovery commands in parallel:
 
-   ```sh
-   bb workstreams thread show "$BB_THREAD_ID" --json
-   bb workstreams show "<workstream>" --json
-   ```
+```sh
+bb thread show --self --json
+bb thread list --parent-thread "$BB_THREAD_ID" --json
+bb project list --include-personal --json
+bb thread list --json
+bb thread list --archived --limit 200 --json
+bb thread search "<query>" --limit 25 --json
+```
 
-2. List open visible threads and recently archived visible threads across BB
-   (pass `--project <id>` only if the user narrowed to one project; page with
-   `--offset` when 200 rows return and relevant threads may sit earlier):
+- Run 2 to 5 focused `bb thread search` queries, starting with exact identifiers
+  and following with specific topic phrases. Each search returns
+  `active.results` and `archived.results`, each with `thread` metadata and
+  message `matches`.
+- Pass `--project <id>` to `bb thread list` only if the user narrowed to one
+  project. Page with `--offset` when 200 rows return and relevant threads may
+  sit earlier.
+- Inside the same `codemode` pass once `bb thread show --self --json` resolves
+  (or right after if running plain shell commands):
+  - Read `thread.title`, `thread.titleFallback`, `thread.projectId`,
+    `environment.branchName`, and `environment.pullRequest.pullRequest` to fill
+    in missing search queries (such as the branch name or PR number) and to
+    spot same-project candidates in `bb thread list`.
+  - When `thread.parentThreadId` is set, run `bb thread show "<parent-id>" --json`
+    and `bb thread list --parent-thread "<parent-id>" --json` to include the
+    parent and siblings.
+  - When `thread.sectionId` is set and the `workstreams` CLI command is
+    available, run `bb workstreams show "<section-id>" --json` (skip if the
+    command fails). `rows[].analysis` returns `goal`, `digest`, `recap`, and
+    `state` for every open thread in that workstream.
 
-   ```sh
-   bb thread list --json
-   bb thread list --archived --limit 200 --json
-   ```
+### BB JSON field shapes
 
-3. Run 2 to 5 focused full-text searches, starting with exact identifiers and
-   following with specific topic phrases:
-
-   ```sh
-   bb thread search "<query>" --limit 25 --json
-   ```
-
-   Each search returns both `active.results` and `archived.results` with
-   `thread` metadata and message `matches`.
+- `createdAt`, `updatedAt`, and `archivedAt` are numeric Unix epoch milliseconds
+  (not ISO strings). Compare `archivedAt` directly against
+  `Date.now() - 30 * 86400 * 1000` and format dates with
+  `new Date(ms).toISOString().slice(0, 10)`.
+- `bb thread list` and `bb thread search` rows include `id`, `title`,
+  `projectId`, `status`, `parentThreadId`, `archivedAt`, and `updatedAt`.
+- In `bb thread show <id> --json`, branch and pull request metadata live at
+  `environment.branchName` and `environment.pullRequest.pullRequest` (`url`,
+  `number`, `state`), which is `null` when `environment.pullRequest.status` is
+  `"none"`.
 
 Skip the current thread (`$BB_THREAD_ID`), hidden threads
 (`visibility === "hidden"`), side-chat forks (`originKind === "fork"` with
 `originPluginId === "side-chat"`), and deleted threads (`deletedAt !== null`).
 
-## 3. Verify candidates
+## 3. Verify shortlisted candidates in one batch
 
-Inspect promising candidates before listing them so generic titles do not pull
-in unrelated work:
+Verify promising candidates before listing them so generic titles or incidental
+thread-ID mentions do not pull in unrelated work:
 
-```sh
-bb thread show <id> --json
-bb thread log <id> --limit 5
-```
+- For open Workstreams siblings whose `rows[].analysis` (`goal`, `digest`,
+  `recap`, `state`) already establishes the connection and current state, reuse
+  that summary directly.
+- For other promising candidates, fetch their final reply in parallel:
+
+  ```sh
+  bb thread output <id> --json
+  ```
+
+  `bb thread output` returns `{ output }`, which gives the thread's final
+  outcome from the start of the string.
+- Run `bb thread show <id> --json` for shortlisted candidates when you need
+  `environment.branchName`, `environment.pullRequest.pullRequest`, or fields
+  missing from discovery. Run `bb thread log <id> --limit 2` only when `output`
+  is empty or the opening prompt is needed to verify relevance.
 
 Keep a thread when inspection confirms a real connection:
 
-- Direct overlap: shares a PR, branch, issue or ticket, document, or Slack
-  thread, or works on the same deliverable or bug.
+- Direct overlap: shares a PR, branch, issue or ticket, document, Slack thread,
+  or source thread, or works on the same deliverable or bug.
 - Adjacent context: investigates a connected problem, implements a companion or
   dependent change, records an earlier design decision, or continues a prior
   phase of the same feature or subsystem.
@@ -127,7 +140,7 @@ For each thread, include:
 
 - `@thread:<id>` and its title
 - Status (for active threads) or archived date (for archived threads), plus
-  project and branch or PR link when present
+  project name and branch or PR link when present
 - Hierarchy relationship if it is this thread's parent, child, or sibling
 - One concise sentence explaining how it connects and its current state or
   outcome
