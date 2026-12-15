@@ -61,7 +61,9 @@ repository coding thread.
    ```
 
 2. List recent open visible threads across BB (page with `--offset` if 200 rows
-   return and older open threads might match):
+   return and older open threads might match), flagging threads that share a
+   non-default `environmentBranchName` or task worktree `environmentId` for
+   inspection:
 
    ```sh
    bb thread list --json
@@ -78,22 +80,24 @@ repository coding thread.
    Each search returns both `active.results` and `archived.results` with
    `thread` metadata and message `matches`.
 
-4. Inspect every promising candidate before proposing it so similar titles do
-   not pull in separate work:
+4. Inspect every promising candidate before proposing it so similar titles or
+   passing mentions do not pull in separate work:
 
    ```sh
    bb thread show <id> --json
-   bb thread log <id> --limit 5
+   bb thread log <id> --format minimal --limit 5
    ```
 
 ### Overlap rubric
 
-Qualify a thread only when inspection confirms at least one concrete overlap
-signal:
+Qualify a thread only when inspection confirms it worked on, reviewed,
+triaged, or coordinated the same deliverable through at least one concrete
+overlap signal:
 
-- Shared artifact: the same Git branch, PR, issue or ticket, shared document,
-  or Slack thread (such as a Slack triage thread running alongside a coding
-  thread for the same PR, or two coding threads targeting the same branch).
+- Shared artifact: the same non-default Git branch, PR, issue or ticket,
+  shared document, or Slack thread (such as a Slack triage thread running
+  alongside a coding thread for the same PR, or two coding threads targeting
+  the same branch).
 - Same unit of work: parallel or restarted attempts investigating the same
   bug, reviewing the same change, drafting the same proposal, or running the
   same task across split sessions.
@@ -104,9 +108,10 @@ signal:
 Exclude broadly related threads that lack a concrete overlap: sharing a
 repository, workstream, subsystem, or theme (for example, distinct bugs,
 separate features, or independent PRs in the same codebase) does not qualify.
-Also exclude hidden threads (`visibility === "hidden"`), side-chat forks
-(`originKind === "fork"` with `originPluginId === "side-chat"`), and deleted
-threads.
+Exclude digest, weekly update, status rollup, doc-refresh, or thread-cleanup
+threads that only mention or link an artifact in passing. Also exclude hidden
+threads (`visibility === "hidden"`), side-chat forks (`originKind === "fork"`
+with `originPluginId === "side-chat"`), and deleted threads.
 
 ### Sort qualifying matches
 
@@ -119,13 +124,19 @@ Sort qualifying threads into these buckets:
   over, whose task finished with no follow-ups, or whose one-off question is
   already resolved. Before recommending a thread for archive, verify it has no
   live activity (`thread.status` is not `starting`, `active`, or `stopping`;
-  `activeBackgroundAgentCount === 0`; `queuedMessageCount === 0`) and, when
-  `environment.managed` is true, run `bb git status <environment-id>` to check
-  for uncommitted edits or unpushed commits because BB deletes a managed
+  `activeBackgroundAgentCount === 0`; `queuedMessageCount === 0`). When
+  `environment.managed` and `environment.isGitRepo` are both true and no other
+  open thread shares `environment.id`, run both
+  `bb git status <environment-id> --json` and
+  `git -C <path> log --oneline @{upstream}..HEAD` (or
+  `origin/<defaultBranch>..HEAD` when no upstream is set) to confirm there are
+  no uncommitted edits or unpushed commits, because BB deletes a managed
   worktree's directory, uncommitted files, and untracked files five minutes
-  after its last thread is archived. Keep threads with live activity, unsaved
-  managed-worktree edits, or an unverified workspace in the active group and
-  flag their state.
+  after its last thread is archived. For non-git managed workspaces
+  (`environment.isGitRepo === false`), note that the workspace is non-git and
+  verify no unshared scratch files need keeping. Keep threads with live
+  activity, unsaved workspace files or commits, or an unverified managed
+  workspace in the active group and flag their state.
 - Already archived threads (`archivedAt !== null`): leave them archived and
   cite them as references in the summary and manager briefing.
 
@@ -138,27 +149,22 @@ that reparenting would pull the thread out of another group.
 ## 3. Pick a parent manager strategy
 
 BB allows cross-project parent threads, rejects archived or deleted parents,
-forbids cycles, and enforces a maximum thread hierarchy depth of 4.
+forbids cycles, and enforces a maximum thread hierarchy depth of 4. Choose the
+lightest strategy that fits:
 
-Recommend an **existing open thread** as the parent when all of these hold:
-
-- It is open (`archivedAt === null`), visible (`visibility === "visible"`), not
-  a side-chat fork, and not recommended for archiving.
-- Its scope already coordinates the overlapping work (for example, it is
-  already the parent of one of the overlapping threads, or it serves as the
-  umbrella tracking thread while the other matches are split attempts, triage
-  threads, or PR sub-threads).
-- Nesting the active children under it creates no cycles and keeps every
-  resulting branch within BB's depth limit of 4.
-
-Recommend spawning a **new manager thread** when two or more active
-overlapping threads are peer attempts or parallel tracks with no umbrella
-parent, or when making one narrow coding thread the parent would mix
-coordination context into an active implementation session.
-
-Skip spawning a manager thread when archiving superseded or finished matches
-leaves only one active open thread; propose archiving the redundant threads
-and summarizing their outcomes in that active thread.
+1. Archive redundant threads without changing parents when archiving
+   superseded or finished matches leaves a single active open thread,
+   summarizing their outcomes in that active thread.
+2. Reuse an existing open thread as parent when it is open
+   (`archivedAt === null`), visible (`visibility === "visible"`), not a
+   side-chat fork, and not recommended for archiving; it already drives the
+   active PR, shared document, or parent tracking tree for the overlapping
+   work; and nesting the active children under it creates no cycles and keeps
+   every resulting branch within BB's depth limit of 4.
+3. Spawn a new manager thread only when two or more active overlapping threads
+   are peer attempts or parallel tracks with no natural lead, or when making
+   one narrow coding thread the parent would mix coordination context into an
+   active implementation session.
 
 If no other open overlapping threads exist, report the queries you ran, list
 any overlapping archived threads as `@thread:<id>`, and ask the user whether
@@ -260,11 +266,12 @@ first.
 Archive each thread the user confirmed for archiving:
 
 ```sh
-bb thread archive <id>
+bb thread archive <id> --json
 ```
 
-If the user also confirmed archiving `$BB_THREAD_ID` itself, run
-`bb thread archive --self` last after finishing the manager spawn,
+Verify each archived thread's returned `archivedAt` timestamp. If the user
+also confirmed archiving `$BB_THREAD_ID` itself, run
+`bb thread archive --self --json` last after finishing the manager spawn,
 reparenting, and verification. Complete any confirmation BB presents; if the
 user cancels one, leave that thread open.
 
