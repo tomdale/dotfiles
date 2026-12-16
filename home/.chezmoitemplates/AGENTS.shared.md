@@ -20,7 +20,7 @@ Write comments, documentation, help text, and tool descriptions for a reader who
 
 Never run `find` or other recursive/whole-tree commands against the user's home directory (`~`). Home holds vast, noisy trees (caches, node_modules, dotfiles, private data); recursive searches there are slow and can surface or read material not meant to be scanned. Target specific subdirectories or projects instead.
 
-On `blob:none` partial clones (such as large monorepos), prefix read-only `git grep` and `git show` commands with `GIT_NO_LAZY_FETCH=1` and scope `git grep` to specific subdirectories (or use `gh search code`) so searches do not hang fetching packs onto disk.
+On `blob:none` partial clones (such as large monorepos), prefix read-only commands that inspect file contents (`git grep`, `git show`, `git blame`, and `git log` with `-S`, `-G`, `-p`, or `-L`) with `GIT_NO_LAZY_FETCH=1` so Git fails fast on uncached blobs and does not hang fetching packs onto disk. Scope `git grep` to specific subdirectories (or use `gh search code`), and prefer metadata-only `git log` queries (`--grep`, `--stat -- <path>`, bounded ranges) or `gh` search for history lookups.
 
 When asked to interact with or use Notion, use the Notion MCP tools directly. Do not use a Notion CLI or a local Notion skill.
 
