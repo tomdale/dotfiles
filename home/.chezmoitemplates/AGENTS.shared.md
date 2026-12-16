@@ -32,6 +32,8 @@ When access to GitHub is needed, use the `gh` CLI.
 
 Keep each PR focused on one concern: split bug fixes from refactors, wire-format or schema changes, and speculative hardening into separate PRs or a stack before opening a PR.
 
+Before implementing a fix from an externally filed, bot-generated, or security-scanner ticket, treat its suggested remediation as a hypothesis and verify the product and service boundary against nearby callers, subsystem docs, and recent `git log`. When the suggested approach requires awkward glue around another product's permissions, types, or contracts, pause and confirm a cleaner boundary with the user before writing code.
+
 Before replacing an abstraction, altering a recent contract, or bulk-converting call sites, check `git log` and nearby tests to see why the current design exists. Preserve recent abstractions and contracts from other authors unless asked to change them; if you have concerns, flag them for discussion before refactoring.
 
 Calibrate PR reviews to the code's maturity and production impact: on pre-production, internal, or test code, focus on correctness bugs, security, data loss, explicit repository `MUST`/`NEVER` standards, and major design issues, and skip speculative nits unless asked for an exhaustive or security audit. Judge maturity by what ships and who runs it, because a repository or package named "internal" can still publish a public artifact. Keep review comments concise, omit prose that restates the diff, and lead with the ask when requesting a decision.
