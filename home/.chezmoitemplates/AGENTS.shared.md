@@ -42,8 +42,6 @@ Before opening any GitHub PR (including a draft PR) or issue, show the user the 
 
 On an open PR deployed to Vercel, when user-visible changes (UI, web routes, docs) need review, commit and push to the PR branch (no PR-creation approval needed for updates). Resolve the affected project's preview origin without guessing: from `gh api repos/<owner>/<repo>/commits/<sha>/statuses` (`Vercel` status, polling briefly if empty; `target_url` gives `<scope>/<project>/<id>`), read `.url` via `vercel inspect dpl_<id> --scope <scope> --json` (or GitHub Deployments `environment_url`), falling back to the PR `vercel` bot comment's `[vc]` `projects[].previewUrl` (`gh pr view --json comments`). Add deep links to changed pages, sections, or anchors in `WorkstreamsRecap` `links` (alongside the PR) and your reply; note in `review` if still deploying.
 
-When a PR watch tool (such as `WatchPullRequest`) is available, arm it by default using the tool's own event and auto-archive defaults on open GitHub PRs you create, contribute to, or review (always on non-approval reviews), and skip manual "Check CI" or "Check PR status" follow-ups; offer to watch blocking external PRs for merge.
-
 When creating a branch without a repository-specific naming convention, use
 the `tomdale/` prefix.
 
