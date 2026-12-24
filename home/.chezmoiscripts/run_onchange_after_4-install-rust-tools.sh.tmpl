@@ -1,0 +1,31 @@
+#!/bin/bash
+set -euo pipefail
+
+if [[ "$OSTYPE" != darwin* ]]; then
+    exit 0
+fi
+
+# shellcheck source=/dev/null
+source "$HOME/.config/zsh/env.sh"
+export PATH="$CARGO_HOME/bin:$PATH"
+
+# Brewfile hash: {{ include "dot_config/Brewfile.tmpl" | sha256sum }}
+
+if ! cargo --version >/dev/null 2>&1; then
+    rustup_init="$(command -v rustup-init || true)"
+    if [[ -z "$rustup_init" ]] && rustup_prefix="$(brew --prefix rustup 2>/dev/null)"; then
+        rustup_init="$rustup_prefix/bin/rustup-init"
+    fi
+    if [[ -x "$rustup_init" ]]; then
+        "$rustup_init" -y --no-modify-path --default-toolchain stable
+    fi
+fi
+
+if ! cargo --version >/dev/null 2>&1; then
+    echo "Cargo is unavailable. Skipping termtint and termtitle."
+    exit 0
+fi
+
+for tool in termtint termtitle; do
+    command -v "$tool" >/dev/null 2>&1 || cargo install --locked "$tool"
+done
