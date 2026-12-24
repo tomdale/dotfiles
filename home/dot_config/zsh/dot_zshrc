@@ -157,13 +157,12 @@ source "$ZDOTDIR/prompt.zsh"
 # formerly provided by Oh My Zsh.
 if [[ -r "$HOME/.ssh/config" ]]; then
   typeset -a __tomdale_ssh_hosts
-  typeset __tomdale_ssh_line
+  typeset __tomdale_ssh_line __tomdale_ssh_host
   while IFS= read -r __tomdale_ssh_line; do
     __tomdale_ssh_line=${__tomdale_ssh_line%%\#*}
     typeset -a __tomdale_ssh_words
     __tomdale_ssh_words=(${(z)__tomdale_ssh_line})
     [[ ${__tomdale_ssh_words[1]-} == Host ]] || continue
-    typeset __tomdale_ssh_host
     for __tomdale_ssh_host in ${__tomdale_ssh_words[2,-1]}; do
       [[ $__tomdale_ssh_host == *[\*\?\!]* ]] || __tomdale_ssh_hosts+=$__tomdale_ssh_host
     done
