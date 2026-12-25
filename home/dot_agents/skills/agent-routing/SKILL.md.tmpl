@@ -81,7 +81,8 @@ Across multiple rounds, keep one decision ledger under the adjudicator.
   strict blindness matters.
 
 ## Model roster
-
+{{ $isWork := get . "isWork" | default false }}
+{{- if $isWork }}
 On Pi/BB, `subagent_create` and `subagent_batch` accept full gateway IDs
 (`vercel-ai-gateway/openai/gpt-6.2-astra`) or unambiguous model slugs
 (`gpt-6.2-astra`), and accept `provider` (`codex`, `pi`, `fx`) to target another
@@ -129,6 +130,59 @@ model.
   `deepseek/deepseek-v4.1-flash-1017` (`high`); candidate generation only,
   feeding a strong adjudicator or correctness reviewer, never direct edits,
   merges, or publication.
+{{- else }}
+On BB, route workers across the native subscription providers `codex` and
+`claude-code` by setting `provider` and `model` on `subagent_create`,
+`subagent_batch`, and `bb thread spawn`. Use `provider: "pi"` with
+`ollama/gemma-4-26b-a4b-it-q4_k_m-128k` for local offline work, or with
+`openai-codex/<model>` when running Pi directly. Run
+`bb provider models codex`, `bb provider models claude-code`, or
+`bb provider models pi` if a listed model ID changes. When a category lists
+peers from both `codex` and `claude-code`, pick the provider with more
+remaining 5-hour and weekly headroom (`bb usage-pace` or `bb settings usage`),
+and assign distinct providers across parallel passes.
+
+- **Adjudication (synthesis, severity calibration, merge/approval/publish
+  judgment):** `claude-code` `claude-opus-5-6` (`high`/`xhigh`) or `codex`
+  `gpt-6.3-astra` / `gpt-6.2-astra` (`xhigh`); match or exceed the tier of
+  every worker feeding it. Probe disputed top-severity claims against source,
+  base commits, or installed dependencies, and list declined recommendations
+  explicitly.
+- **Correctness, contracts, concurrency, and repros:** pair `codex`
+  `gpt-6.3-astra` or `gpt-6.2-astra` (`xhigh`) for contracts, caches,
+  concurrency, and reproductions with `claude-code` `claude-fable-5-2` (`high`)
+  for runtime identity, dependency semantics, and caller proofs; use `codex`
+  `gpt-6.2-sol` (`xhigh`) as an additional peer or fallback.
+- **Adversarial verification and falsification:** pick the other provider
+  family from the finder under test, using `codex` `gpt-6.2-sol` or
+  `gpt-6.3-astra` (`xhigh`) against Claude finders and `claude-code`
+  `claude-fable-5-2` (`high`) against Codex finders. Ask verifiers to refute
+  claims and run probes, tests, or trial fixes in the dedicated review worktree
+  (on trusted PRs), a disposable worktree, or an isolated sandbox whenever
+  available.
+- **Design coherence, boundaries, architecture, UX/policy semantics, and blind
+  rebuilds:** `claude-code` `claude-opus-5-6` (`high`/`xhigh`), with
+  `claude-code` `claude-fable-5-2` (`high`) for deep boundary checks.
+- **Visual checks (screenshots, layout hierarchy, typography, motion contact
+  sheets):** `claude-code` `claude-opus-5-6` (`high`); inspect real rendered
+  content alongside fixtures, and route taste or product choices to the user
+  separately from measurable defects.
+- **Live UAT and interactive product flows:** `codex` `gpt-6.1-terra` (`high`)
+  and `claude-code` `claude-sonnet-5-6` (`high`).
+- **Human-facing prose (docs, READMEs, PR descriptions, review comments, commit
+  messages, and other text meant for human readers, excluding agent instruction
+  files):** `claude-code` `claude-sonnet-5-6` (`high`) or `codex` `gpt-6.2-sol`
+  (`high`). Write directly when the current session already runs either model;
+  delegate across providers when balancing quota.
+- **Fast bounded execution and narrow checks (staging/commit execution,
+  instructions, rubric linting):** `codex` `gpt-6-luna` (`medium`/`high`) or
+  `claude-code` `claude-haiku-5-5` (`medium`/`high`).
+- **High-volume read-only candidate discovery (batch pipelines):** `codex`
+  `gpt-6-luna` (`high`), `claude-code` `claude-haiku-5-5` (`high`), or `pi`
+  `ollama/gemma-4-26b-a4b-it-q4_k_m-128k`; candidate generation only, feeding a
+  strong adjudicator or correctness reviewer, never direct edits, merges, or
+  publication.
+{{- end }}
 
 ## Host rules
 
