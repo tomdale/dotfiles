@@ -12,6 +12,8 @@ Before drafting, editing, or sending a Slack message, read the `slack-voice` ski
 
 Before spawning subagents, panels, workflows, handing off work to another session, or drafting human-facing prose (docs, PR descriptions, review comments, commit messages, and other text meant for human readers), read the shared `agent-routing` skill to choose the right harness tool, workspace isolation, and model.
 
+When delegating through a user-authorized external AI service (including Pi via Vercel AI Gateway), provide the relevant task context and source materials needed for useful results. Preserve relevant ordinary personal and family details when the user has authorized their use with that service. Do not repeat consent requests or anonymize useful context solely because the delegated model is external. Keep unrelated private records and credentials out of requests, and honor applicable tool, provider, and security approvals.
+
 Before opening any GitHub PR or writing or editing a PR's title or description (by any tool including `RequestPullRequestApproval`, `gh pr create`, and `gh pr edit`), read the tdx plugin's `write-pr` skill (`tdx-write-pr` in Pi, `tdx:write-pr` elsewhere), plus `stacked-prs` (`tdx-stacked-prs` in Pi, `tdx:stacked-prs` elsewhere) when the PR is in a `gh stack` stack or its base is another PR's branch; name those skills in any handoff of such work.
 
 Before opening or marking ready a substantive PR, and after large fix commits or CI workarounds, use the `review-changes` skill.
