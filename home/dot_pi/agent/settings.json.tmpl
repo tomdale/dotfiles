@@ -62,6 +62,13 @@
 {{- range $passModels }}
       "vercel-pass/{{ .id }}": { "reserveTokens": {{ sub .contextWindow 400000 }} },
 {{- end }}
+{{- /*
+  These two Codex models have 500,000-token windows. The other enabled Codex
+  models have 272,000-token windows, where the global reserve already compacts
+  below OpenAI's price threshold.
+*/}}
+      "openai-codex/gpt-6.2-sol": { "reserveTokens": {{ sub 500000 250000 }} },
+      "openai-codex/gpt-6.1-terra": { "reserveTokens": {{ sub 500000 250000 }} },
 {{- end }}
 {{- range $i, $id := $gatewayIDs }}
 {{- if not (hasKey $gateway.models $id) }}
