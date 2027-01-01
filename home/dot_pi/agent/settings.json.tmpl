@@ -1,5 +1,13 @@
 {{- $isWork := get . "isWork" | default false -}}
 {{- $passModels := includeTemplate "pi-token-pass.json" . | mustFromJson -}}
+{{- /*
+  Pi compacts when context exceeds contextWindow - reserveTokens, so each
+  Gateway model's reserve is derived from its compactAt target. OpenAI targets
+  stay below 272,000 input tokens, above which every token in a request bills at
+  long-context rates; the gap leaves room for one large tool result.
+*/ -}}
+{{- $gateway := includeTemplate "pi-ai-gateway.json" . | mustFromJson -}}
+{{- $gatewayIDs := ternary $gateway.work $gateway.personal $isWork -}}
 {
   "lastChangelogVersion": "1.4.0",
 {{- if $isWork }}
@@ -28,27 +36,7 @@
   "autocompleteMaxVisible": 10,
   "outputPad": 1,
   "enabledModels": [
-{{- if $isWork }}
-    "vercel-ai-gateway/deepseek/deepseek-v4.1-flash-1017",
-    "vercel-ai-gateway/deepseek/deepseek-v4.1-flash-1017-ultrafast",
-    "vercel-ai-gateway/anthropic/claude-sonnet-5.5",
-    "vercel-ai-gateway/anthropic/claude-opus-5.5",
-    "vercel-ai-gateway/anthropic/claude-fable-5.2",
-    "vercel-ai-gateway/moonshotai/kimi-k3.1-pro",
-    "vercel-ai-gateway/openai/gpt-6-luna",
-    "vercel-ai-gateway/openai/gpt-6.1-terra",
-    "vercel-ai-gateway/openai/gpt-6.2-sol",
-    "vercel-ai-gateway/openai/gpt-6.2-astra",
-    "vercel-ai-gateway/moonshotai/kimi-k3",
-    "ollama/gemma-4-26b-a4b-it-q4_k_m-128k",
-    "vercel-ai-gateway/google/gemini-3.1-flash-lite",
-    "vercel-ai-gateway/google/gemini-3.8-flash",
-    "vercel-ai-gateway/google/gemini-4-argon",
-    "vercel-ai-gateway/zai/glm-5.3-flash",
-    "vercel-ai-gateway/zai/glm-5.3-fast",
-    "vercel-ai-gateway/spacexai/grok-4.7",
-    "vercel-ai-gateway/google/gemini-4-neon"
-{{- else }}
+{{- if not $isWork }}
 {{- range $passModels }}
     "vercel-pass/{{ .id }}",
 {{- end }}
@@ -58,55 +46,32 @@
     "openai-codex/gpt-6.1-terra",
     "openai-codex/gpt-6-luna",
     "openai-codex/gpt-5.6-luna",
-    "vercel-ai-gateway/openai/gpt-6.2-sol",
-    "vercel-ai-gateway/openai/gpt-6.3-astra",
-    "vercel-ai-gateway/openai/gpt-6-luna",
-    "vercel-ai-gateway/anthropic/claude-sonnet-5.6",
-    "vercel-ai-gateway/anthropic/claude-opus-5.6",
-    "vercel-ai-gateway/anthropic/claude-fable-5.2",
-    "vercel-ai-gateway/vmc/neon-flex",
-    "vercel-ai-gateway/google/gemini-3.8-flash",
-    "vercel-ai-gateway/spacexai/grok-4.7",
-    "ollama/gemma-4-26b-a4b-it-q4_k_m-128k"
 {{- end }}
+{{- range $gatewayIDs }}
+    "vercel-ai-gateway/{{ . }}",
+{{- end }}
+    "ollama/gemma-4-26b-a4b-it-q4_k_m-128k"
   ],
   "compaction": {
     "enabled": true,
     "reserveTokens": 32768,
     "keepRecentTokens": 32000,
     "modelOverrides": {
-{{- if $isWork }}
-      "vercel-ai-gateway/deepseek/deepseek-v4.1-flash-1017": { "reserveTokens": 648576 },
-      "vercel-ai-gateway/deepseek/deepseek-v4.1-flash-1017-ultrafast": {
-        "reserveTokens": 648576
-      },
-      "vercel-ai-gateway/openai/gpt-6-luna": { "reserveTokens": 650000 },
-      "vercel-ai-gateway/openai/gpt-6.1-terra": { "reserveTokens": 650000 },
-      "vercel-ai-gateway/openai/gpt-6.1-sol": { "reserveTokens": 650000 },
-      "vercel-ai-gateway/openai/gpt-6-astra": { "reserveTokens": 650000 },
-      "vercel-ai-gateway/anthropic/claude-sonnet-5.5": { "reserveTokens": 600000 },
-      "vercel-ai-gateway/anthropic/claude-opus-5.5": { "reserveTokens": 600000 },
-      "vercel-ai-gateway/anthropic/claude-fable-5.2": { "reserveTokens": 600000 },
-      "vercel-ai-gateway/moonshotai/kimi-k3.1-pro": { "reserveTokens": 600000 },
-      "vercel-ai-gateway/moonshotai/kimi-k3": { "reserveTokens": 600000 },
-      "vercel-ai-gateway/google/gemini-3.1-flash-lite": { "reserveTokens": 600000 },
-      "vercel-ai-gateway/google/gemini-3.8-flash": { "reserveTokens": 600000 },
-      "vercel-ai-gateway/google/gemini-4-argon": { "reserveTokens": 600000 },
-      "vercel-ai-gateway/zai/glm-5.3-flash": { "reserveTokens": 600000 },
-      "vercel-ai-gateway/zai/glm-5.3-fast": { "reserveTokens": 648576 }
-{{- else }}
+{{- if not $isWork }}
 {{- range $passModels }}
       "vercel-pass/{{ .id }}": { "reserveTokens": {{ sub .contextWindow 400000 }} },
 {{- end }}
-      "vercel-ai-gateway/openai/gpt-6.2-sol": { "reserveTokens": 650000 },
-      "vercel-ai-gateway/openai/gpt-6.3-astra": { "reserveTokens": 650000 },
-      "vercel-ai-gateway/openai/gpt-6-luna": { "reserveTokens": 650000 },
-      "vercel-ai-gateway/anthropic/claude-sonnet-5.6": { "reserveTokens": 600000 },
-      "vercel-ai-gateway/anthropic/claude-opus-5.6": { "reserveTokens": 600000 },
-      "vercel-ai-gateway/anthropic/claude-fable-5.2": { "reserveTokens": 600000 },
-      "vercel-ai-gateway/google/gemini-4-neon": { "reserveTokens": 600000 },
-      "vercel-ai-gateway/vmc/neon-flex": { "reserveTokens": 600000 },
-      "vercel-ai-gateway/google/gemini-3.8-flash": { "reserveTokens": 600000 }
+{{- end }}
+{{- range $i, $id := $gatewayIDs }}
+{{- if not (hasKey $gateway.models $id) }}
+{{- fail (printf "pi-ai-gateway.json: %s is enabled but has no models entry" $id) }}
+{{- end }}
+{{- $model := index $gateway.models $id }}
+{{- if or (le (int64 $model.compactAt) 0) (ge (int64 $model.compactAt) (int64 $model.contextWindow)) }}
+{{- fail (printf "pi-ai-gateway.json: %s compactAt must be between 0 and contextWindow" $id) }}
+{{- end }}
+{{- if $i }},{{ end }}
+      "vercel-ai-gateway/{{ $id }}": { "reserveTokens": {{ sub $model.contextWindow $model.compactAt }} }
 {{- end }}
     }
   },
