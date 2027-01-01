@@ -131,16 +131,31 @@ model.
   feeding a strong adjudicator or correctness reviewer, never direct edits,
   merges, or publication.
 {{- else }}
-On BB, route workers across the native subscription providers `codex` and
-`claude-code` by setting `provider` and `model` on `subagent_create`,
-`subagent_batch`, and `bb thread spawn`. Use `provider: "pi"` with
-`ollama/gemma-4-26b-a4b-it-q4_k_m-128k` for local offline work, or with
-`openai-codex/<model>` when running Pi directly. Run
-`bb provider models codex`, `bb provider models claude-code`, or
-`bb provider models pi` if a listed model ID changes. When a category lists
-peers from both `codex` and `claude-code`, pick the provider with more
-remaining 5-hour and weekly headroom (`bb usage-pace` or `bb settings usage`),
-and assign distinct providers across parallel passes.
+On BB, set `provider`, `model`, and `reasoningLevel` on `subagent_create` and
+`subagent_batch` even when the parent uses Codex or Claude Code. For
+`bb thread spawn`, use `--provider`, `--model`, and `--reasoning-level`.
+Use `pi` with the full `vercel-pass/...` model ID for Token Pass. If the pass
+is unavailable, use a native subscription for the same task. The
+`vercel-ai-gateway` route can charge Gateway credits, so use it only when
+the user or a task-specific skill requests it.
+
+- For exploration, research, transcript analysis, test generation, and
+  repetitive edits, default to `pi` with
+  `vercel-pass/deepseek/deepseek-v4.1-flash-1214` (`medium`).
+- For implementation, debugging, visual inspection, and independent code
+  review, use `pi` with `vercel-pass/zai/glm-5.4` (`high`). Use
+  `vercel-pass/zai/glm-5.3` for a second opinion on text or code and
+  `vercel-pass/moonshotai/kimi-k3.1-pro` for another model family.
+- **High-volume read-only candidate discovery (batch pipelines):** use the
+  DeepSeek default or offline Gemma. Send candidates to a correctness
+  reviewer or adjudicator before any edits, merges, or publication.
+- For offline work, use `pi` with `ollama/gemma-4-26b-a4b-it-q4_k_m-128k`.
+  For native Codex access from the Pi CLI, use `openai-codex/<model>`.
+
+Use the native subscriptions for the tasks below. When both providers fit,
+choose the one with more five-hour and weekly headroom (`bb usage-pace` or
+`bb settings usage`). Use distinct providers for parallel passes. Check
+`bb provider models <provider>` if a model ID changes.
 
 - **Adjudication (synthesis, severity calibration, merge/approval/publish
   judgment):** `claude-code` `claude-opus-5-6` (`high`/`xhigh`) or `codex`
@@ -163,10 +178,9 @@ and assign distinct providers across parallel passes.
 - **Design coherence, boundaries, architecture, UX/policy semantics, and blind
   rebuilds:** `claude-code` `claude-opus-5-6` (`high`/`xhigh`), with
   `claude-code` `claude-fable-5-2` (`high`) for deep boundary checks.
-- **Visual checks (screenshots, layout hierarchy, typography, motion contact
-  sheets):** `claude-code` `claude-opus-5-6` (`high`); inspect real rendered
-  content alongside fixtures, and route taste or product choices to the user
-  separately from measurable defects.
+- **Visual review:** use `claude-code` `claude-opus-5-6` (`high`) for a
+  second pass on screenshots, layout, typography, or motion. Inspect rendered
+  content alongside fixtures. Ask the user to decide questions of taste.
 - **Live UAT and interactive product flows:** `codex` `gpt-6.1-terra` (`high`)
   and `claude-code` `claude-sonnet-5-6` (`high`).
 - **Human-facing prose (docs, READMEs, PR descriptions, review comments, commit
@@ -177,11 +191,6 @@ and assign distinct providers across parallel passes.
 - **Fast bounded execution and narrow checks (staging/commit execution,
   instructions, rubric linting):** `codex` `gpt-6-luna` (`medium`/`high`) or
   `claude-code` `claude-haiku-5-5` (`medium`/`high`).
-- **High-volume read-only candidate discovery (batch pipelines):** `codex`
-  `gpt-6-luna` (`high`), `claude-code` `claude-haiku-5-5` (`high`), or `pi`
-  `ollama/gemma-4-26b-a4b-it-q4_k_m-128k`; candidate generation only, feeding a
-  strong adjudicator or correctness reviewer, never direct edits, merges, or
-  publication.
 {{- end }}
 
 ## Host rules

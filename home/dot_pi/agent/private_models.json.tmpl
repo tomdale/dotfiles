@@ -24,6 +24,16 @@
         }
       ]
     },
+{{- if not (get . "isWork" | default false) }}
+    "vercel-pass": {
+      "name": "Vercel Token Pass",
+      "baseUrl": "https://ai-gateway.vercel.sh",
+      "api": "anthropic-messages",
+      "apiKey": "$VERCEL_TOKEN_PASS_API_KEY",
+      "compat": { "allowEmptySignature": true },
+      "models": {{ includeTemplate "pi-token-pass.json" . | trim | indent 6 | trim }}
+    },
+{{- end }}
     "vercel-ai-gateway": {
 {{- if not (get . "isWork" | default false) }}
       "models": [
