@@ -18,7 +18,7 @@
     "openai/gpt-6.2-astra": { "contextWindow": 1050000, "compactAt": 250000 },
     "openai/gpt-6.2-sol": { "contextWindow": 1050000, "compactAt": 250000 },
     "openai/gpt-6.3-astra": { "contextWindow": 1050000, "compactAt": 250000 },
-    "spacexai/grok-4.7": { "contextWindow": 500000, "compactAt": 400000 },
+    "spacexai/grok-4.7": { "contextWindow": 500000, "compactAt": 180000 },
     "vmc/neon-flex": { "contextWindow": 1048576, "compactAt": 400000 },
     "zai/glm-5.3-fast": { "contextWindow": 1048576, "compactAt": 400000 },
     "zai/glm-5.3-flash": { "contextWindow": 1000000, "compactAt": 400000 }

@@ -2,9 +2,10 @@
 {{- $passModels := includeTemplate "pi-token-pass.json" . | mustFromJson -}}
 {{- /*
   Pi compacts when context exceeds contextWindow - reserveTokens, so each
-  Gateway model's reserve is derived from its compactAt target. OpenAI targets
-  stay below 272,000 input tokens, above which every token in a request bills at
-  long-context rates; the gap leaves room for one large tool result.
+  Gateway model's reserve is derived from its compactAt target. Some providers
+  bill every token in a request at higher rates once its input passes a
+  threshold: 272,000 tokens for OpenAI and 200,000 for Grok. Set those models'
+  targets about 20,000 below it to leave room for one large tool result.
 */ -}}
 {{- $gateway := includeTemplate "pi-ai-gateway.json" . | mustFromJson -}}
 {{- $gatewayIDs := ternary $gateway.work $gateway.personal $isWork -}}
