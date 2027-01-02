@@ -1,7 +1,7 @@
 ---
 name: github-researcher
 description: Research GitHub repos, PRs, issues, discussions, CI checks, releases, and code using gh in an isolated context.
-model: '{{ if get . "isWork" }}vercel-ai-gateway/anthropic/claude-sonnet-4.6{{ else }}vercel-pass/deepseek/deepseek-v4.1-flash-1214{{ end }}'
+model: '{{ if get . "isWork" }}vercel-ai-gateway/anthropic/claude-sonnet-4.6{{ else }}vercel-ai-gateway/deepseek/deepseek-v4.1-flash-1214{{ end }}'
 tools: read,grep,find,ls,bash
 ---
 

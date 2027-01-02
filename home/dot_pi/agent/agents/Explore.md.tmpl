@@ -9,7 +9,7 @@ description: >-
   When calling, specify search breadth: "quick" for a single targeted lookup, "medium"
   for moderate exploration, or "very thorough" to search across multiple locations and
   naming conventions.
-model: '{{ if get . "isWork" }}vercel-ai-gateway/deepseek/deepseek-v4-flash{{ else }}vercel-pass/deepseek/deepseek-v4.1-flash-1214{{ end }}'
+model: '{{ if get . "isWork" }}vercel-ai-gateway/deepseek/deepseek-v4-flash{{ else }}vercel-ai-gateway/deepseek/deepseek-v4.1-flash-1214{{ end }}'
 tools: read,bash,grep,find,ls
 prompt_mode: replace
 ---

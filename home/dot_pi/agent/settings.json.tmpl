@@ -1,5 +1,4 @@
 {{- $isWork := get . "isWork" | default false -}}
-{{- $passModels := includeTemplate "pi-token-pass.json" . | mustFromJson -}}
 {{- /*
   Pi compacts when context exceeds contextWindow - reserveTokens, so each
   Gateway model's reserve is derived from its compactAt target. Some providers
@@ -15,11 +14,11 @@
   "defaultProvider": "vercel-ai-gateway",
   "defaultModel": "openai/gpt-6-luna",
 {{- else }}
-  "defaultProvider": "vercel-pass",
+  "defaultProvider": "vercel-ai-gateway",
   "defaultModel": "zai/glm-5.4",
   "modelThinkingLevels": {
-    "vercel-pass/zai/glm-5.4": "high",
-    "vercel-pass/deepseek/deepseek-v4.1-flash-1214": "medium"
+    "vercel-ai-gateway/zai/glm-5.4": "high",
+    "vercel-ai-gateway/deepseek/deepseek-v4.1-flash-1214": "medium"
   },
 {{- end }}
   "defaultThinkingLevel": "xhigh",
@@ -38,9 +37,6 @@
   "outputPad": 1,
   "enabledModels": [
 {{- if not $isWork }}
-{{- range $passModels }}
-    "vercel-pass/{{ .id }}",
-{{- end }}
     "openai-codex/gpt-6.3-astra",
     "openai-codex/gpt-6.2-astra",
     "openai-codex/gpt-6.2-sol",
@@ -59,9 +55,6 @@
     "keepRecentTokens": 32000,
     "modelOverrides": {
 {{- if not $isWork }}
-{{- range $passModels }}
-      "vercel-pass/{{ .id }}": { "reserveTokens": {{ sub .contextWindow 400000 }} },
-{{- end }}
 {{- /*
   These two Codex models have 500,000-token windows. The other enabled Codex
   models have 272,000-token windows, where the global reserve already compacts

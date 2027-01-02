@@ -134,18 +134,19 @@ model.
 On BB, set `provider`, `model`, and `reasoningLevel` on `subagent_create` and
 `subagent_batch` even when the parent uses Codex or Claude Code. For
 `bb thread spawn`, use `--provider`, `--model`, and `--reasoning-level`.
-Use `pi` with the full `vercel-pass/...` model ID for Token Pass. If the pass
-is unavailable, use a native subscription for the same task. The
-`vercel-ai-gateway` route can charge Gateway credits, so use it only when
-the user or a task-specific skill requests it.
+Use `pi` with the full `vercel-ai-gateway/...` model ID for Token Pass
+models (Token Pass applies automatically on Vercel AI Gateway). If Token Pass
+is unavailable, use a native subscription for the same task. Non-pass
+`vercel-ai-gateway` models charge Gateway credits, so use them only when the
+user or a task-specific skill requests them.
 
 - For exploration, research, transcript analysis, test generation, and
   repetitive edits, default to `pi` with
-  `vercel-pass/deepseek/deepseek-v4.1-flash-1214` (`medium`).
+  `vercel-ai-gateway/deepseek/deepseek-v4.1-flash-1214` (`medium`).
 - For implementation, debugging, visual inspection, and independent code
-  review, use `pi` with `vercel-pass/zai/glm-5.4` (`high`). Use
-  `vercel-pass/zai/glm-5.3` for a second opinion on text or code and
-  `vercel-pass/moonshotai/kimi-k3.1-pro` for another model family.
+  review, use `pi` with `vercel-ai-gateway/zai/glm-5.4` (`high`). Use
+  `vercel-ai-gateway/zai/glm-5.3` for a second opinion on text or code and
+  `vercel-ai-gateway/moonshotai/kimi-k3.1-pro` for another model family.
 - **High-volume read-only candidate discovery (batch pipelines):** use the
   DeepSeek default or offline Gemma. Send candidates to a correctness
   reviewer or adjudicator before any edits, merges, or publication.

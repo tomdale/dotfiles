@@ -1,12 +1,15 @@
 {
   "models": {
+    "amazon/ergo-1.0": { "contextWindow": 1048576, "compactAt": 400000 },
     "anthropic/claude-fable-5.2": { "contextWindow": 1000000, "compactAt": 400000 },
     "anthropic/claude-opus-5.5": { "contextWindow": 1000000, "compactAt": 400000 },
     "anthropic/claude-opus-5.6": { "contextWindow": 1000000, "compactAt": 400000 },
     "anthropic/claude-sonnet-5.5": { "contextWindow": 1000000, "compactAt": 400000 },
     "anthropic/claude-sonnet-5.6": { "contextWindow": 1000000, "compactAt": 400000 },
+    "deepseek/deepseek-v4.1-flash": { "contextWindow": 1048576, "compactAt": 400000 },
     "deepseek/deepseek-v4.1-flash-1017": { "contextWindow": 1048576, "compactAt": 400000 },
     "deepseek/deepseek-v4.1-flash-1017-ultrafast": { "contextWindow": 1048576, "compactAt": 400000 },
+    "deepseek/deepseek-v4.1-flash-1214": { "contextWindow": 1048576, "compactAt": 400000 },
     "google/gemini-3.1-flash-lite": { "contextWindow": 1000000, "compactAt": 400000 },
     "google/gemini-3.8-flash": { "contextWindow": 1000000, "compactAt": 400000 },
     "google/gemini-4-argon": { "contextWindow": 1000000, "compactAt": 400000 },
@@ -20,8 +23,10 @@
     "openai/gpt-6.3-astra": { "contextWindow": 1050000, "compactAt": 250000 },
     "spacexai/grok-4.7": { "contextWindow": 500000, "compactAt": 180000 },
     "vmc/neon-flex": { "contextWindow": 1048576, "compactAt": 400000 },
+    "zai/glm-5.3": { "contextWindow": 1000000, "compactAt": 400000 },
     "zai/glm-5.3-fast": { "contextWindow": 1048576, "compactAt": 400000 },
-    "zai/glm-5.3-flash": { "contextWindow": 1000000, "compactAt": 400000 }
+    "zai/glm-5.3-flash": { "contextWindow": 1000000, "compactAt": 400000 },
+    "zai/glm-5.4": { "contextWindow": 1048576, "compactAt": 400000 }
   },
   "work": [
     "deepseek/deepseek-v4.1-flash-1017",
@@ -44,6 +49,15 @@
     "google/gemini-4-neon"
   ],
   "personal": [
+    "zai/glm-5.4",
+    "deepseek/deepseek-v4.1-flash-1214",
+    "zai/glm-5.3",
+    "moonshotai/kimi-k3.1-pro",
+    "zai/glm-5.3-flash",
+    "amazon/ergo-1.0",
+    "moonshotai/kimi-k3",
+    "deepseek/deepseek-v4.1-flash",
+    "deepseek/deepseek-v4.1-flash-1017",
     "openai/gpt-6.2-sol",
     "openai/gpt-6.3-astra",
     "openai/gpt-6-luna",
