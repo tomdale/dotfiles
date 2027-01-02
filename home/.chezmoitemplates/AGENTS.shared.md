@@ -10,6 +10,8 @@ Before writing or revising prose for a file or external artifact (documents, Not
 
 Before drafting, editing, or sending a Slack message, read the `slack-voice` skill; Slack messages follow that standard and skip `voicecheck`.
 
+In replies and status updates, lead with the main concept, outcome, or decision in plain language. Explain ideas without internal jargon or cryptic shorthand, and place low-level mechanics (internal script names, flags, staging paths, check counts) in supporting detail, links, or debugging output so the reader gets the high-level picture first.
+
 Before spawning subagents, panels, workflows, handing off work to another session, or drafting human-facing prose (docs, PR descriptions, review comments, commit messages, and other text meant for human readers), read the shared `agent-routing` skill to choose the right harness tool, workspace isolation, and model.
 
 When delegating through a user-authorized external AI service (including Pi via Vercel AI Gateway), provide the relevant task context and source materials needed for useful results. Preserve relevant ordinary personal and family details when the user has authorized their use with that service. Do not repeat consent requests or anonymize useful context solely because the delegated model is external. Keep unrelated private records and credentials out of requests, and honor applicable tool, provider, and security approvals.
